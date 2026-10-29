@@ -11,6 +11,14 @@
 
 import type { ReactElement } from 'react'
 
+// Each example's picture as the card shows it: a 112 px strip, cut from the photograph at 3:1
+// for a phone and a desktop and 2:1 for a tablet's squarer cards, each at the widths a screen
+// might want (Vite hashes them, so they are cached for a year). The browser takes the
+// smallest that is sharp on its screen.
+const PICTURES = import.meta.glob<string>('../assets/images/archis-example-*.webp', { eager: true, import: 'default' })
+const srcSet = (picture: string, shape: '' | '-tablet', widths: number[]) =>
+  widths.map((w) => `${PICTURES[`../assets/images/archis-example-${picture}${shape}-${w}.webp`]} ${w}w`).join(', ')
+
 type Feature = { icon: ReactElement; title: string; body: string }
 
 // 1.6 stroke on a 24 box, matching the Lucide icons the app already uses at this size.
@@ -68,6 +76,7 @@ const FEATURES: Feature[] = [
 
 type Example = {
   name: string
+  // archis-example-<image>-<width>.webp under src/assets/images
   image: string
   alt: string
   concepts: string[]
@@ -93,7 +102,7 @@ type Example = {
 const EXAMPLES: Example[] = [
   {
     name: 'Phaonta',
-    image: '/images/archis-example-ruins.webp',
+    image: 'ruins',
     alt: 'A colonnaded temple in ruins on a headland at sunset.',
     concepts: ['truth', 'light', 'order'],
     roots: 'pháos (light) + ónta (reality, truth, actual objects)',
@@ -102,7 +111,7 @@ const EXAMPLES: Example[] = [
   },
   {
     name: 'Mnemarkhe',
-    image: '/images/archis-example-middle.webp',
+    image: 'middle',
     alt: 'Sunrise over a range of snow-capped mountains above a still lake.',
     concepts: ['wisdom', 'memory', 'origin'],
     roots: 'mnḗmē (memory, remembrance) + arkhḗ (beginning, origin)',
@@ -111,7 +120,7 @@ const EXAMPLES: Example[] = [
   },
   {
     name: 'Fundari',
-    image: '/images/archis-example-right.webp',
+    image: 'right',
     alt: 'A dark stone hall with a shaft of light falling at the far end.',
     concepts: ['hidden knowledge', 'discovery', 'transformation'],
     roots: 'fundr (finding, discovery) + -ari (one whose work is)',
@@ -156,15 +165,24 @@ export function WorkedExamples() {
           >
             {/* Decorative: the name below carries the meaning, and a screen reader that
                 stops on every one of these reads three landscapes before a single root. */}
-            <img
-              src={e.image}
-              alt={e.alt}
-              width={1672}
-              height={941}
-              loading="lazy"
-              decoding="async"
-              className="h-28 w-full object-cover"
-            />
+            <picture>
+              <source
+                media="(min-width: 768px) and (max-width: 1023px)"
+                srcSet={srcSet(e.image, '-tablet', [480, 720])}
+                sizes="31vw"
+              />
+              <img
+                src={PICTURES[`../assets/images/archis-example-${e.image}-480.webp`]}
+                srcSet={srcSet(e.image, '', [480, 720, 1080])}
+                sizes="(min-width: 1024px) 347px, calc(100vw - 42px)"
+                alt={e.alt}
+                width={1080}
+                height={360}
+                loading="lazy"
+                decoding="async"
+                className="h-28 w-full object-cover"
+              />
+            </picture>
             <div className="p-5">
               <h3 className="font-serif text-[19px] font-medium text-ink-50">{e.name}</h3>
               <ul className="mt-3 flex flex-wrap gap-1.5">

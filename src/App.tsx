@@ -13,6 +13,11 @@ import { NameCard } from './components/NameCard'
 import { NameDetail } from './components/NameDetail'
 import { Introduction, Loading, NoResults, Notice } from './components/states'
 import { FeatureStrip, WorkedExamples } from './components/landing'
+// The hero photograph covers a box whose shape follows the screen: a phone and a tablet are
+// given its middle, cut to their shape, rather than all 2048 px of it.
+import hero from './assets/images/archis-hero.webp'
+import heroTablet from './assets/images/archis-hero-tablet.webp'
+import heroPhone from './assets/images/archis-hero-phone.webp'
 import { About, Footer } from './components/about'
 
 const DEFAULT_REFINEMENTS: Refinements = {
@@ -123,14 +128,18 @@ export default function App() {
           share a container. `isolate` keeps the negative z-indexes from escaping it
           into the rest of the page. */}
       <div className="relative isolate overflow-hidden border-b border-ink-900">
-        <img
-          src="/images/archis-full-hero-background.webp"
-          alt=""
-          width={2048}
-          height={768}
-          fetchPriority="high"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-        />
+        <picture>
+          <source media="(max-width: 639px)" srcSet={heroPhone} />
+          <source media="(max-width: 1023px)" srcSet={heroTablet} />
+          <img
+            src={hero}
+            alt=""
+            width={2048}
+            height={768}
+            fetchPriority="high"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          />
+        </picture>
         {/* The veil. The page's OWN background rather than black, so the hero darkens
             toward the colour everything below it already is.
             
