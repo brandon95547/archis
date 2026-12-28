@@ -30,6 +30,10 @@ export const SHARDS = 512
  */
 type Row = [string, string, string, string, string, 'n' | 'v' | 'a', number, string, string, 'v' | 'u' | 'f', string, 0 | 1]
 
+/** A typed word's entry, and never something every object inherits, as "constructor" is. */
+const own = <T>(table: Record<string, T>, word: string): T | undefined =>
+  Object.hasOwn(table, word) ? table[word] : undefined
+
 const STATUS = { v: 'verified', u: 'unconfirmed', f: 'flagged' } as const
 
 export interface Shard {
@@ -129,16 +133,16 @@ export class RootDatabase {
     const out = new Map<string, Entry>()
     wanted.forEach((word, i) => {
       const shard = shards[i]
-      const tiers = (shard.t[word] ?? '').split('|').map((tier) => tier.split(' ').filter(Boolean))
+      const tiers = (own(shard.t, word) ?? '').split('|').map((tier) => tier.split(' ').filter(Boolean))
       // near | wider | the cues of each group, ";" between groups | each near link's group
-      const [nearest = '', further = '', cued = '', owners = ''] = (shard.a?.[word] ?? '').split('|')
+      const [nearest = '', further = '', cued = '', owners = ''] = (own(shard.a ?? {}, word) ?? '').split('|')
       const links = nearest.split(' ').filter(Boolean)
       const groups = cued.split(';').map((cues, group) => ({
         links: links.filter((_, index) => Number(owners[index] ?? 0) === group),
         cues: cues.split(' ').filter(Boolean),
       })).filter((group) => group.links.length > 0)
       out.set(word, {
-        roots: (shard.r[word] ?? []).map(toRoot),
+        roots: (own(shard.r, word) ?? []).map(toRoot),
         near: [tiers[0] ?? [], tiers[1] ?? [], tiers[2] ?? []],
         acts: tiers[3] ?? [],
         kinless: (shard.x ?? []).includes(word),

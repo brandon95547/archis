@@ -21,6 +21,7 @@
  *   · a search goes on: "More names" keeps finding fresh ones, hundreds deep, in many
  *     languages, without repeating one or miscounting the languages on the page — and
  *     asked for 250 at once it returns the same names it gives nine at a time
+ *   · a word JavaScript itself uses, such as "constructor", is read like any other
  *   · and a search that does run out says it is exhausted rather than that it failed
  *
  * A query that comes back with fewer names than asked for is reported and is not a
@@ -107,6 +108,17 @@ console.log(`\nMost-used roots across ${counted} unrelated queries: ${busiest.ma
 if (worst > counted / 10) {
   failures += 1
   console.log(`FAIL: one root answered ${worst} of ${counted} unrelated queries.`)
+}
+
+// Words that every JavaScript object answers to. Looked up carelessly they return a function.
+for (const query of ['constructor', 'constructor, wolf', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']) {
+  try {
+    const out = await service.generate({ query, refinements })
+    if (query.startsWith('constructor') && out.names.length === 0) throw new Error('no names')
+  } catch (cause) {
+    failures += 1
+    console.log(`FAIL: "${query}" breaks the search: ${String(cause)}`)
+  }
 }
 
 // Each language's joining rule, run on the real word it is modelled on. If the rule for

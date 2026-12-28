@@ -79,7 +79,9 @@ const PHRASES: [string, string[]][] = [
  * A word may point at several tags — "insight" is knowledge and sight at once, and a name
  * built from both readings is a better name than one that had to pick.
  */
-const WORDS: Record<string, string[]> = {
+// Maps, not objects: a typed word is looked up here, and an object answers to
+// "constructor" with a function of JavaScript's own.
+const WORDS = new Map<string, string[]>(Object.entries({
   // truth
   truth: ['truth'], true: ['truth'], honest: ['truth'], honesty: ['truth'],
   real: ['truth'], reality: ['truth'], authentic: ['truth'], integrity: ['truth', 'foundation'],
@@ -298,7 +300,7 @@ const WORDS: Record<string, string[]> = {
   ministry: ['service', 'sacred', 'servant'], charity: ['gift', 'mercy', 'love'],
   nonprofit: ['gift', 'mercy', 'help'], military: ['army', 'war', 'soldier'],
   police: ['guard', 'law', 'watch'],
-}
+}))
 
 /**
  * Concepts that pull toward each other. When a query is thin — one word — these widen the
@@ -338,7 +340,7 @@ const NEIGHBOURS: Partial<Record<Concept, Concept[]>> = {
  * Associations, not synonyms — and not a second vocabulary. A word here still means
  * itself first; this only says where a search may go once it has.
  */
-const ASSOCIATIONS: Record<string, string[]> = Object.fromEntries(`
+const ASSOCIATIONS = new Map<string, string[]>(`
 music: melody harmony rhythm sound tone song composition
 song: melody voice hymn poem ballad
 melody: tune song harmony tone
@@ -703,7 +705,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
   typed.forEach((raw, i) => {
     // A spelling with roots of its own beats one the thesaurus merely knows: "hands" is
     // in the thesaurus as custody, and what was typed is the plural of "hand".
-    const placed = options[i].find((word) => known.get(word)!.roots.length > 0 || isConcept(word) || WORDS[word])
+    const placed = options[i].find((word) => known.get(word)!.roots.length > 0 || isConcept(word) || WORDS.get(word))
     const word = placed ?? options[i].find((option) => known.get(option)!.near.some((tier) => tier.length > 0))
     if (word) {
       const entry = known.get(word)!
@@ -715,7 +717,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
 
   // Where each read word sits among the keywords, after any phrases.
   const keyOf = read.map(({ word, own }) =>
-    keywords.push({ text: word, readAs: own ? [] : (WORDS[word] ?? []).slice(0, 3) }) - 1)
+    keywords.push({ text: word, readAs: own ? [] : (WORDS.get(word) ?? []).slice(0, 3) }) - 1)
 
   read.forEach(({ word, entry, own }, index) => {
     key = keyOf[index]
@@ -729,7 +731,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
     })
     // The vocabulary's ideas for one word are different ideas — software is craft and
     // tool — and a name may join them, so each is its own origin.
-    WORDS[word]?.forEach((m, i) => {
+    WORDS.get(word)?.forEach((m, i) => {
       from = { word: own ? index : index + (i + 1) * 0.01, tier: own && m !== word ? 1 : 0 }
       bump(m, own && m !== word ? WEIGHT.aside : WEIGHT.curated)
     })
@@ -742,7 +744,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
   const recast: Interpretation['recast'] = []
   read.forEach(({ word, entry, own }, index) => {
     key = keyOf[index]
-    const placed = own || Boolean(WORDS[word])
+    const placed = own || Boolean(WORDS.get(word))
     // "Strong" has roots, but they are all adjectives, and a name needs a noun to stand
     // on. Its kin — strength — are what it would have been asked for as a thing.
     const nounless = entry.roots.length > 0 && !entry.roots.some((root) => root.pos === 'n')
@@ -750,7 +752,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
     // only on that noun would leave the idea all but unanswered.
     const nouns = entry.roots.filter((root) =>
       root.pos !== 'v' && !root.gloss.startsWith('to ') && root.status !== 'flagged')
-    if (entry.roots.length > 0 && nouns.length * 4 <= entry.roots.length && !WORDS[word]) {
+    if (entry.roots.length > 0 && nouns.length * 4 <= entry.roots.length && !WORDS.get(word)) {
       // A verb. Its nouns stand in for it, and the nearest of them count as asked for:
       // they are the only way the word that was typed can be in a name at all.
       const stand = [WEIGHT.curated, 0.8, 0.6]
@@ -810,7 +812,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
       if (weights.get(meaning)! < WEIGHT.curated) continue
       from = { word: origin.get(meaning)?.word ?? -1, tier: 3 }
       key = sources.get(meaning)?.[0] ?? -1
-      for (const near of NEIGHBOURS[meaning as Concept] ?? []) bump(near, WEIGHT.neighbor)
+      for (const near of isConcept(meaning) ? NEIGHBOURS[meaning] ?? [] : []) bump(near, WEIGHT.neighbor)
     }
   }
 
@@ -826,7 +828,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
     frontier.set(keyword, seeds)
   }
   read.forEach(({ word, own }, index) => {
-    if (own || !WORDS[word]) start(keyOf[index], word, 1)
+    if (own || !WORDS.get(word)) start(keyOf[index], word, 1)
   })
   for (const [meaning, weight] of weights) {
     if (weight < WEIGHT.curated) continue
@@ -874,7 +876,7 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
         // The hand-written associations were each written for one sense, the one a name
         // would want, and are followed as they stand — until the third ring, which is
         // far enough out that it too must tie back or be left.
-        const curated = ASSOCIATIONS[word]
+        const curated = ASSOCIATIONS.get(word)
         if (curated && (ring < 3 || tied(word, curated))) {
           curated.forEach((meaning) => offer(meaning, weight * RING.link.curated))
         }
@@ -947,8 +949,8 @@ export async function interpret(query: string, db: RootDatabase, depth = 0): Pro
 /** Every meaning the hand-written vocabulary can send a word to. For scripts/battery.ts. */
 export const CURATED_TARGETS = [
   ...new Set([
-    ...Object.values(WORDS).flat(),
+    ...[...WORDS.values()].flat(),
     ...PHRASES.flatMap(([, meanings]) => meanings),
-    ...Object.values(ASSOCIATIONS).flat(),
+    ...[...ASSOCIATIONS.values()].flat(),
   ]),
 ]

@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Bookmark, Plus, SlidersHorizontal } from 'lucide-react'
 import type { GeneratedName, GenerationResult, Refinements } from './types'
 import { createNameService } from './services'
 import { appendPage } from './services/pages'
 import { languageName } from './data/languages'
 import { traditions } from './lib/traditions'
+import { retryOnFreshPage, takeResumed } from './lib/resume'
 import { useFavorites } from './hooks/useFavorites'
 import { useCopy } from './hooks/useCopy'
 import { SearchBar } from './components/SearchBar'
@@ -88,13 +89,22 @@ export default function App() {
         setResult(exclude.length > 0 && result ? appendPage(result, next) : next)
       } catch (cause) {
         if (latest.current !== token) return
-        setError(cause instanceof Error ? cause.message : 'The name service could not be reached.')
+        console.error(cause)
+        setError('Something went wrong while making them. Check your connection and try again, or try other words.')
       } finally {
         if (latest.current === token) setBusy(false)
       }
     },
     [service, result],
   )
+
+  useEffect(() => {
+    const resumed = takeResumed()
+    if (!resumed) return
+    setQuery(resumed.query)
+    setRefinements(resumed.refinements)
+    void run(resumed.query, resumed.refinements)
+  }, [run])
 
   const search = useCallback(
     (override?: string) => {
@@ -321,7 +331,7 @@ export default function App() {
               <p className="mt-2 text-base leading-relaxed text-ink-300">{error}</p>
               <button
                 type="button"
-                onClick={() => search(searched.current)}
+                onClick={() => retryOnFreshPage({ query: searched.current, refinements })}
                 className="mt-5 rounded-lg border border-ink-700 px-4 py-2 text-base text-ink-200 transition-colors hover:border-ink-500 hover:text-ink-50"
               >
                 Try again
