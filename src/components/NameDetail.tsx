@@ -48,6 +48,14 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
   const panel = useRef<HTMLDivElement>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
 
+  // Kept in a ref so that the effect below runs once per opening. The page hands over a new
+  // onClose on every render, and Keep and Copy both render it: with onClose as a dependency
+  // each of them took focus off the button just pressed and put it back on the panel.
+  const close = useRef(onClose)
+  useEffect(() => {
+    close.current = onClose
+  }, [onClose])
+
   useEffect(() => {
     returnFocus.current = document.activeElement as HTMLElement
     // Focus the panel itself rather than the first control: a dialog that opens with the
@@ -61,7 +69,7 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation()
-        onClose()
+        close.current()
         return
       }
       if (event.key !== 'Tab' || !panel.current) return
@@ -91,7 +99,7 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
       document.body.style.overflow = previousOverflow
       returnFocus.current?.focus()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
