@@ -120,7 +120,7 @@ const EXAMPLES: Example[] = [
   {
     name: 'Fundari',
     image: 'right',
-    alt: 'A dark stone hall with a shaft of light falling at the far end.',
+    alt: 'Overgrown stone ruins in a forest, with bright light through a tall doorway.',
     concepts: ['hidden knowledge', 'discovery', 'transformation'],
     roots: 'fundr (finding, discovery) + -ari (one whose work is)',
     meaning: 'Keeper of the discovery.',
