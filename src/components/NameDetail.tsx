@@ -28,6 +28,7 @@ interface Props {
   name: GeneratedName
   favorite: boolean
   copied: boolean
+  copyFailed: boolean
   onClose: () => void
   onCopy: (text: string) => void
   onFavorite: () => void
@@ -44,7 +45,7 @@ interface Props {
  * A real modal: focus moves in on open and returns on close, Escape closes, Tab is
  * trapped, and the page behind it cannot scroll.
  */
-export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite }: Props) {
+export function NameDetail({ name, favorite, copied, copyFailed, onClose, onCopy, onFavorite }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
 
@@ -137,6 +138,13 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
               </h2>
               <p className="mt-3 font-mono text-base tracking-wide text-brass-400">
                 {name.pronunciation}
+              </p>
+              <p className={copyFailed ? 'mt-3 text-base text-brass-200' : 'sr-only'} aria-live="polite">
+                {copied
+                  ? `${name.name} copied`
+                  : copyFailed
+                    ? 'Couldn’t copy the name. Select it above and copy it yourself.'
+                    : ''}
               </p>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-200">
                 {name.meaning}

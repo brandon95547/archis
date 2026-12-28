@@ -52,7 +52,7 @@ export default function App() {
   const [showOptions, setShowOptions] = useState(false)
 
   const { favorites, isFavorite, toggle } = useFavorites()
-  const { copy, copied } = useCopy()
+  const { copy, copied, failed } = useCopy()
 
   /**
    * The last query that was actually run. Refinements re-search against THIS, not against
@@ -320,6 +320,7 @@ export default function App() {
                 names={favorites}
                 isFavorite={isFavorite}
                 copied={copied}
+                copyFailed={failed}
                 onOpen={setOpen}
                 onCopy={copy}
                 onFavorite={toggle}
@@ -363,6 +364,7 @@ export default function App() {
                 names={result.names}
                 isFavorite={isFavorite}
                 copied={copied}
+                copyFailed={failed}
                 onOpen={setOpen}
                 onCopy={copy}
                 onFavorite={toggle}
@@ -400,6 +402,7 @@ export default function App() {
           name={open}
           favorite={isFavorite(open)}
           copied={copied === open.name}
+          copyFailed={failed === open.name}
           onClose={() => setOpen(null)}
           onCopy={copy}
           onFavorite={() => toggle(open)}
@@ -413,12 +416,13 @@ interface GridProps {
   names: GeneratedName[]
   isFavorite: (name: GeneratedName) => boolean
   copied: string | null
+  copyFailed: string | null
   onOpen: (name: GeneratedName) => void
   onCopy: (text: string) => void
   onFavorite: (name: GeneratedName) => void
 }
 
-function Grid({ names, isFavorite, copied, onOpen, onCopy, onFavorite }: GridProps) {
+function Grid({ names, isFavorite, copied, copyFailed, onOpen, onCopy, onFavorite }: GridProps) {
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {names.map((name, index) => (
@@ -428,6 +432,7 @@ function Grid({ names, isFavorite, copied, onOpen, onCopy, onFavorite }: GridPro
           index={index}
           favorite={isFavorite(name)}
           copied={copied === name.name}
+          copyFailed={copyFailed === name.name}
           onOpen={() => onOpen(name)}
           onCopy={() => onCopy(name.name)}
           onFavorite={() => onFavorite(name)}

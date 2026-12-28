@@ -7,6 +7,7 @@ interface Props {
   index: number
   favorite: boolean
   copied: boolean
+  copyFailed: boolean
   onOpen: () => void
   onCopy: () => void
   onFavorite: () => void
@@ -26,7 +27,7 @@ interface Props {
  * which is also the order someone reads them in.
  */
 export function NameCard({
-  name, index, favorite, copied, onOpen, onCopy, onFavorite,
+  name, index, favorite, copied, copyFailed, onOpen, onCopy, onFavorite,
 }: Props) {
   // One language for a name formed by that language's rules; two for a blend. A euphonic
   // ending is a sound, not a language, and is not listed as one.
@@ -104,9 +105,10 @@ export function NameCard({
         </button>
 
         {/* Announced on copy. aria-live rather than a toast: it is one word of feedback
-            and a toast would cover the grid to say it. */}
-        <span className="sr-only" aria-live="polite">
-          {copied ? `${name.name} copied` : ''}
+            and a toast would cover the grid to say it. The tick already shows a copy that
+            worked, so only one that did not is put in words for everyone. */}
+        <span className={copyFailed ? 'text-base text-brass-200' : 'sr-only'} aria-live="polite">
+          {copied ? `${name.name} copied` : copyFailed ? 'Couldn’t copy' : ''}
         </span>
 
         <span className="ml-auto font-mono text-base text-ink-300">
