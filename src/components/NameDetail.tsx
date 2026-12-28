@@ -116,11 +116,14 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
           className="surface rise w-full max-w-2xl overflow-hidden focus:outline-none"
         >
           {/* ── heading ─────────────────────────────────────────────────── */}
-          <header className="flex items-start gap-4 border-b border-ink-800 p-6 sm:p-8">
-            <div className="min-w-0 flex-1">
+          {/* On a phone the actions take a row of their own above the name: beside it they
+              leave a long name about 80 px. The name shrinks a little with the screen, and
+              one that still does not fit breaks rather than running off the panel. */}
+          <header className="flex flex-col-reverse gap-2 border-b border-ink-800 p-6 pt-3 sm:flex-row sm:items-start sm:gap-4 sm:p-8">
+            <div className="min-w-0 sm:flex-1">
               <h2
                 id="archis-detail-name"
-                className="font-serif text-[40px] leading-none font-medium text-ink-50 sm:text-[52px]"
+                className="font-serif text-[clamp(28px,9vw,40px)] leading-none font-medium text-ink-50 [overflow-wrap:anywhere] sm:text-[52px]"
               >
                 {name.name}
               </h2>
@@ -132,7 +135,7 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="-mr-3 flex shrink-0 items-center justify-end gap-1 sm:mr-0">
               <button
                 type="button"
                 onClick={onFavorite}
