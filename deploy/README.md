@@ -22,12 +22,19 @@ The build stages into `dist.new` and swaps it in with one `mv`, so the document 
 never half-written and a failed build leaves the live site untouched. The previous build
 stays as `dist.old`, so undoing a bad deploy is `mv dist dist.bad && mv dist.old dist`.
 
+When `deploy/archis.skylanex.com.conf` changed too, build first, then:
+
+```bash
+cp deploy/archis.skylanex.com.conf /etc/nginx/conf.d/ && nginx -t && nginx -s reload
+```
+
 ## Check it
 
 ```bash
 systemctl status archis                       # "active (exited)" after a good build
 journalctl -u archis -n 30 --no-pager         # the build output
 curl -sI https://archis.skylanex.com | head -1
+curl -sI https://archis.skylanex.com/nothing-here | head -1   # 404
 ```
 
 ## First install

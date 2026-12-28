@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://archis.skylanex.com/sitemap.xml
