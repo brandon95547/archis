@@ -177,15 +177,21 @@ export default function App() {
 
       {/* ── masthead ────────────────────────────────────────────────────── */}
       <header>
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-          <div className="flex items-baseline">
-            <span className="font-serif text-[23px] font-medium tracking-tight text-ink-50">
-              Archis
-            </span>
-          </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-1 px-5 py-5 sm:px-8">
+          {/* A plain link: loading the page afresh is what clears a search. */}
+          <a
+            href="/"
+            className="rounded-lg py-1.5 font-serif text-[23px] font-medium tracking-tight text-ink-50"
+          >
+            Archis
+          </a>
 
-          <div className="flex items-center gap-1 sm:gap-2">
-            <nav aria-label="Sections" className="hidden items-center gap-1 sm:flex">
+          {/* `contents` on a phone, so the links can drop to a row of their own below. */}
+          <div className="contents sm:flex sm:items-center sm:gap-2">
+            <nav
+              aria-label="Sections"
+              className="order-last -mx-3 -mb-3 flex w-[calc(100%+1.5rem)] items-center gap-1 sm:order-none sm:m-0 sm:w-auto"
+            >
               {[
                 ['How it works', '#how-it-works'],
                 ['Examples', '#examples'],
@@ -194,7 +200,7 @@ export default function App() {
                 <a
                   key={href}
                   href={href}
-                  className="rounded-lg px-3 py-2 text-base text-ink-300 transition-colors hover:text-ink-50"
+                  className="rounded-lg px-3 py-2.5 text-base whitespace-nowrap text-ink-200 transition-colors hover:text-ink-50"
                 >
                   {label}
                 </a>
@@ -368,20 +374,15 @@ export default function App() {
         </section>
 
         {/* ── the landing strip ─────────────────────────────────────────────
-            Before a search only. Once names are on screen they are what the page
-            is for, and this under them would push the thing the reader asked for
-            off the fold. Hidden behind the Kept list for the same reason. */}
-        {!hasSearched && !showKept && (
-          <div className="mt-16 sm:mt-20">
-            <FeatureStrip />
-            <WorkedExamples />
-            <About />
-          </div>
-        )}
+            On every view, below whatever the page is showing, so the links in the masthead
+            always have somewhere to go and following one never costs a search. */}
+        <div className="mt-16 sm:mt-20">
+          <FeatureStrip />
+          <WorkedExamples />
+          <About />
+        </div>
       </main>
 
-      {/* The footer stands on every view, unlike the landing sections above it: a reader
-          three searches deep should still be able to find their way back to Skylanex. */}
       <Footer />
 
       {open && (

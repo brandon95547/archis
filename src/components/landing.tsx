@@ -1,8 +1,7 @@
 /**
  * The landing furniture: the four-column strip and the worked examples below it.
  *
- * Both are shown only BEFORE a search. Once names are on screen they are what the page is
- * for, and marketing under them would push the thing the user asked for off the fold.
+ * Both stand below the names on every view, because the masthead links to them.
  *
  * The icons are drawn here rather than added to public/icons.svg because that file is the
  * social set the footer pulls from — these four exist for one strip on one screen and have
