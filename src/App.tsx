@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { Bookmark, Plus } from 'lucide-react'
+import { Bookmark, Plus, SlidersHorizontal } from 'lucide-react'
 import type { GeneratedName, GenerationResult, Refinements } from './types'
 import { createNameService } from './services'
 import { appendPage } from './services/pages'
@@ -33,6 +33,8 @@ const DEFAULT_REFINEMENTS: Refinements = {
 /** The loading skeleton stands for "names are coming", not for each of them. */
 const SKELETONS = 12
 
+const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+
 export default function App() {
   // Built once. The service is a dependency, not state — swapping engines is a config
   // change, and nothing in here should be able to reach for a different one mid-session.
@@ -45,6 +47,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<GeneratedName | null>(null)
   const [showKept, setShowKept] = useState(false)
+  /** Phones only: the refinements are folded away until asked for, so names come first. */
+  const [showOptions, setShowOptions] = useState(false)
 
   const { favorites, isFavorite, toggle } = useFavorites()
   const { copy, copied } = useCopy()
@@ -95,6 +99,9 @@ export default function App() {
   const search = useCallback(
     (override?: string) => {
       setShowKept(false)
+      // The hero shrinks as the search starts. Someone who had scrolled to an example would
+      // otherwise be left part-way down a page that is no longer that long.
+      window.scrollTo(0, 0)
       void run(override ?? query, refinements)
     },
     [query, refinements, run],
@@ -115,11 +122,22 @@ export default function App() {
     void run(searched.current, refinements, result.names.map((n) => n.name))
   }, [refinements, result, run])
 
-  const hasSearched = Boolean(result) || busy
+  const hasSearched = Boolean(result) || busy || error !== null
 
   // Counted from the names on screen, whichever service produced them, so the line above
   // the grid cannot say something the grid does not.
   const languages = useMemo(() => traditions(result?.names ?? []), [result])
+
+  /** What a screen reader is told as a search starts and lands. Kept is not a search. */
+  const announcement = showKept || !hasSearched
+    ? ''
+    : busy
+      ? 'Finding names'
+      : error
+        ? 'The names could not be generated.'
+        : result?.names.length
+          ? `${count(result.names.length, 'name')} from ${count(languages.length, 'tradition')}`
+          : 'No names found'
 
   return (
     <div className="min-h-screen">
@@ -148,7 +166,14 @@ export default function App() {
             rgb(99,104,104) there, which is far too bright to read 15px type on. The text
             all sits on the left, the statue that earns the photograph is on the right, and
             a gradient serves both: 85% where the words are, 40% over the statue. */}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink-950/85 via-ink-950/60 to-ink-950/40" />
+        <div
+          className={`absolute inset-0 -z-10 ${
+            // After a search the options run the full width, over the bright side too.
+            hasSearched
+              ? 'bg-ink-950/80'
+              : 'bg-gradient-to-r from-ink-950/85 via-ink-950/60 to-ink-950/40'
+          }`}
+        />
 
       {/* ── masthead ────────────────────────────────────────────────────── */}
       <header>
@@ -201,21 +226,29 @@ export default function App() {
       </header>
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        {/* ── the search ────────────────────────────────────────────────── */}
-        <section className="pb-16 pt-10 sm:pb-20 sm:pt-14">
-          <h1 className="max-w-2xl font-serif text-[34px] leading-[1.15] font-medium text-ink-50 sm:text-[44px]">
+        {/* ── the search ──────────────────────────────────────────────────
+            The headline and its paragraph introduce the page. Once a search has run they
+            step aside, so the first names are on the first screen. */}
+        <section className={hasSearched ? 'pb-6 pt-1 sm:pb-8 sm:pt-4' : 'pb-16 pt-10 sm:pb-20 sm:pt-14'}>
+          <h1
+            className={hasSearched
+              ? 'sr-only'
+              : 'max-w-2xl font-serif text-[34px] leading-[1.15] font-medium text-ink-50 sm:text-[44px]'}
+          >
             New names, built <span className="text-brass-300">from ancient roots</span>
           </h1>
           {/* ink-200, not the ink-400 this paragraph uses elsewhere: that step is the
               floor against the page's near-black background, and this one sits on a
               photograph. */}
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-200">
-            Enter the ideas a name should carry. Archis finds the roots that hold them
-            across the old languages and blends those roots into words that have never
-            been said.
-          </p>
+          {!hasSearched && (
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-200">
+              Enter the ideas a name should carry. Archis finds the roots that hold them
+              across the old languages and blends those roots into words that have never
+              been said.
+            </p>
+          )}
 
-          <div className="mt-9">
+          <div className={hasSearched ? '' : 'mt-9'}>
             <SearchBar
               value={query}
               onChange={setQuery}
@@ -226,9 +259,24 @@ export default function App() {
           </div>
 
           {hasSearched && (
-            <div className="mt-8 border-t border-ink-800/80 pt-7">
-              <RefinementBar value={refinements} onChange={changeRefinements} disabled={busy} />
-            </div>
+            <>
+              <button
+                type="button"
+                onClick={() => setShowOptions((value) => !value)}
+                aria-expanded={showOptions}
+                aria-controls="archis-options"
+                className="mt-3 flex min-h-11 items-center gap-2 rounded-lg border border-ink-600 bg-ink-950/60 px-4 text-base text-ink-200 transition-colors hover:text-ink-50 sm:hidden"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                {showOptions ? 'Hide options' : 'Options'}
+              </button>
+              <div
+                id="archis-options"
+                className={`mt-4 sm:mt-6 sm:block ${showOptions ? '' : 'hidden'}`}
+              >
+                <RefinementBar value={refinements} onChange={changeRefinements} disabled={busy} />
+              </div>
+            </>
           )}
         </section>
       </div>
@@ -236,7 +284,10 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
         {/* ── results ───────────────────────────────────────────────────── */}
-        <section className="mt-12" aria-busy={busy}>
+        {/* Always in the page, because a live region added along with its words is not read. */}
+        <p role="status" className="sr-only">{announcement}</p>
+
+        <section className={hasSearched ? 'mt-6 sm:mt-8' : 'mt-12'} aria-busy={busy}>
           {showKept ? (
             favorites.length === 0 ? (
               <div className="py-16 text-center">
@@ -280,10 +331,7 @@ export default function App() {
             <>
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-base text-ink-300">
-                  <span className="text-ink-300">{result.names.length}</span>{' '}
-                  {result.names.length === 1 ? 'name' : 'names'} from{' '}
-                  <span className="text-ink-300">{languages.length}</span>{' '}
-                  {languages.length === 1 ? 'tradition' : 'traditions'}
+                  {count(result.names.length, 'name')} from {count(languages.length, 'tradition')}
                   {languages.length > 0 && (
                     <span className="hidden sm:inline">
                       {' '}— {languages.map(languageName).join(', ')}
