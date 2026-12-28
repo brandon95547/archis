@@ -19,7 +19,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <dt className="text-base uppercase tracking-wider text-ink-300">{label}</dt>
-      <dd className="font-mono text-base text-ink-100">{children}</dd>
+      <dd className="min-w-0 font-mono text-base text-ink-100 [overflow-wrap:anywhere]">{children}</dd>
     </>
   )
 }
@@ -207,7 +207,7 @@ export function NameDetail({ name, favorite, copied, onClose, onCopy, onFavorite
                     <p className="font-serif text-xl text-ink-50">{form}</p>
                     <p className="mt-1.5 text-base leading-relaxed text-ink-200">{gloss}</p>
 
-                    <dl className="mt-4 grid grid-cols-[7.5rem_1fr] items-baseline gap-x-3 gap-y-2 border-t border-ink-800 pt-3">
+                    <dl className="mt-4 grid grid-cols-1 items-baseline min-[400px]:grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 border-t border-ink-800 pt-3">
                       <Fact label="Pulled from">
                         <span className="text-ink-100">{language?.name ?? usage.root.language}</span>
                         {language?.era && (
