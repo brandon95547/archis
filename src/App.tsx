@@ -12,6 +12,7 @@ import { SearchBar } from './components/SearchBar'
 import { RefinementBar } from './components/RefinementBar'
 import { NameCard } from './components/NameCard'
 import { NameDetail } from './components/NameDetail'
+import { KeptListActions } from './components/KeptList'
 import { Introduction, Loading, NoResults, Notice } from './components/states'
 import { FeatureStrip, WorkedExamples } from './components/landing'
 // The hero photograph covers a box whose shape follows the screen: a phone and a tablet are
@@ -316,15 +317,18 @@ export default function App() {
                 </p>
               </div>
             ) : (
-              <Grid
-                names={favorites}
-                isFavorite={isFavorite}
-                copied={copied}
-                copyFailed={failed}
-                onOpen={setOpen}
-                onCopy={copy}
-                onFavorite={toggle}
-              />
+              <>
+                <KeptListActions names={favorites} />
+                <Grid
+                  names={favorites}
+                  isFavorite={isFavorite}
+                  copied={copied}
+                  copyFailed={failed}
+                  onOpen={setOpen}
+                  onCopy={copy}
+                  onFavorite={toggle}
+                />
+              </>
             )
           ) : error ? (
             <div className="surface mx-auto max-w-lg p-6 text-center">

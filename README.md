@@ -39,6 +39,12 @@ sense, or if "More names" repeats a name, miscounts what is on screen, or runs d
 search that should go on for hundreds. Run it after touching the reader, the engine or the
 database.
 
+```bash
+npm run lint
+npm test          # the text of the Kept list, built from real names
+npm run build
+```
+
 ## How a name is made
 
 Four stages, one file each.
@@ -339,6 +345,18 @@ more each time it widens by a ring.
 dump at the source used, so those three still have only their hand-written roots, which
 are used in blends only. Classical Chinese likewise. No fictional language other than
 Tolkien's is included: each needs an openly licensed lexicon first.
+
+## Kept names
+
+The Kept list lives in the browser's `localStorage` (`archis.favorites.v1`). Each entry is
+the whole name, not its id, so a kept name survives a change to the engine.
+
+The Kept view gives the whole list a way out of that one browser: **Copy list** and
+**Download list**, both built from `formatKeptList` in `src/lib/keptList.ts`. It is a
+plain-text page — each name's pronunciation, meaning, roots, how it was formed and any
+close spellings — so it can be pasted into a message or saved as
+`archis-kept-names-YYYY-MM-DD.txt` and opened anywhere. Both actions use the same text,
+so the two can never disagree.
 
 ## The service seam
 
